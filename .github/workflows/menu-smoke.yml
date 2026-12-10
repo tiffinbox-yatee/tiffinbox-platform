@@ -1,0 +1,19 @@
+name: Menu API smoke test
+
+on: [push, workflow_dispatch]
+
+jobs:
+  smoke:
+    name: Start the Menu API
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Install Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Show the Python version
+        run: python --version

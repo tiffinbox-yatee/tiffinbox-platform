@@ -17,3 +17,5 @@ jobs:
 
       - name: Look around again
         run: ls -la
+      - name: Print date
+        run: date
