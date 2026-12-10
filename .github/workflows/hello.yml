@@ -1,0 +1,19 @@
+name: Hello TiffinBox
+
+on: push
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Who am I?
+        run: echo "Hello from $RUNNER_OS on $RUNNER_ARCH"
+
+      - name: Look around
+        run: ls -la
+
+      - name: Check out the code
+        run: actions/checkout@v7
+
+      - name: Look around again
+        run: ls -la
