@@ -23,5 +23,14 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Start the app
+        env:
+          KITCHEN_NAME: "Ohio Skibidi toilet"
         working-directory: menu-api
         run: python -c "import main; print(main.app.title, 'loaded for', main.KITCHEN_NAME)"
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print hostname
+        run: hostname
+      - name: Look around
+        run: ls -la
