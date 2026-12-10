@@ -17,3 +17,11 @@ jobs:
 
       - name: Show the Python version
         run: python --version
+
+      - name: Install the packages
+        working-directory: menu-api
+        run: pip install -r requirements.txt
+
+      - name: Start the app
+        working-directory: menu-api
+        run: python -c "import main; print(main.app.title, 'loaded for', main.KITCHEN_NAME)"
