@@ -1,0 +1,26 @@
+# Rahul: "Copied the good parts from three tutorials. Ship it?"
+name: Menu API CI
+
+on: push
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        working-directory: menu-api
+        run: |
+          pip install -r requirements.txt
+          pip install pytest
+
+      - name: Run the tests
+        working-directory: menu-api
+        run: pytest
