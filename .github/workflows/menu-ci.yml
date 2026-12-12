@@ -1,7 +1,17 @@
 # Rahul: "Copied the good parts from three tutorials. Ship it?"
 name: Menu API CI
 
-on: push
+on:
+  push:
+    branches: [main]
+    paths:
+      - "menu-api/**"
+      - ".github/workflows/menu-ci.yml"
+  pull_request:
+    paths:
+      - "menu-api/**"
+      - ".github/workflows/menu-ci.yml"
+  workflow_dispatch:
 
 jobs:
   test:

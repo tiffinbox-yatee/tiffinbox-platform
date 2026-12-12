@@ -1,6 +1,17 @@
 name: Menu API smoke test
 
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+    paths:
+      - "menu-api/**"
+      - ".github/workflows/menu-smoke.yml"
+
+  pull_request:
+    paths:
+      - "menu-api/**"
+      - ".github/workflows/menu-smoke.yml"
+  workflow_dispatch:
 
 jobs:
   smoke:
