@@ -1,0 +1,26 @@
+name: Nightly sales report
+
+on:
+  schedule:
+    - cron: "30 17 * * *"
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v7
+
+      - name: Install python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install the packages
+        working-directory: reports
+        run: pip install -r requirements.txt
+
+      - name: Build the report
+        working-directory: reports
+        run: python report.py
