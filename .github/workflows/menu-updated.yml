@@ -1,0 +1,14 @@
+name: Menu updated
+
+on:
+  repository_dispatch:
+    types: [menu-updated]
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show what arrived
+        env:
+          KITCHEN: ${{ github.event.client_payload.kitchen }}
+        run: echo "New menu uploaded for $KITCHEN"
