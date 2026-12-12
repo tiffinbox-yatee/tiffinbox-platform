@@ -12,6 +12,7 @@ MENU = [
     {"id": 1, "name": "Rajma Chawal Tiffin", "price": 140},
     {"id": 2, "name": "Paneer Butter Masala + 3 Rotis", "price": 180},
     {"id": 3, "name": "Masala Dosa Combo", "price": 120},
+    {"id": 4, "name": "Curd Rice Tiffin", "price": 90}
 ]
 
 
