@@ -4,6 +4,16 @@ on:
   schedule:
     - cron: "30 17 * * *"
   workflow_dispatch:
+    inputs:
+      kitchen:
+        description: Which kitchen?
+        type: choice
+        options: [all, BLR-01, BLR-02, HYD-01]
+        default: all
+      report_date:
+        description: Date to print on the report, such as 2026-12-25
+        type: string
+        required: false
 
 jobs:
   report:
@@ -23,4 +33,7 @@ jobs:
 
       - name: Build the report
         working-directory: reports
+        env:
+          KITCHEN: ${{inputs.kitchen || 'all' }}
+          REPORT_DATE: ${{inputs.report_date}}
         run: python report.py
