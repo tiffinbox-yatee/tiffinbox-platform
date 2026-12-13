@@ -1,0 +1,36 @@
+name: Menu API pipeline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "menu-api/**"
+      - ".github/workflows/pipeline.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Install Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install packages
+        working-directory: menu-api
+        run: pip install -r requirements.txt pytest
+
+      - name: Run the tests
+        working-directory: menu-api
+        run: pytest
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy (pretend)
+        run: echo "Deploying commit $GITHUB_SHA to production..."

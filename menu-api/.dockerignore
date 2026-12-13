@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+tests/
+README.md
+pytest.ini
+.pytest_cache/
