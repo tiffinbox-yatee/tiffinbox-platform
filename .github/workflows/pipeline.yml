@@ -9,6 +9,24 @@ on:
   workflow_dispatch:
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Install Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff
+        run: pip install ruff
+
+      - name: Lint
+        working-directory: menu-api
+        run: ruff check .
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -28,8 +46,22 @@ jobs:
         working-directory: menu-api
         run: pytest
 
+  build:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Build the image
+        working-directory: menu-api
+        run: docker build -t tiffinbox/menu-api:ci .
+
+      - name: Check the app starts inside the image
+        run: docker run --rm tiffinbox/menu-api:ci python -c "import main; print('Image OK for', main.KITCHEN_NAME)"
+
   deploy:
-    needs: test
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - name: Deploy (pretend)
