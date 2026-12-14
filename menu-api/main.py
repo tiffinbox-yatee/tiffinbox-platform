@@ -1,6 +1,5 @@
 """TiffinBox Menu API v0.1.0 — now on FastAPI."""
 import os
-
 from fastapi import FastAPI
 
 # Required config: the app refuses to start without it.
@@ -12,7 +11,8 @@ MENU = [
     {"id": 1, "name": "Rajma Chawal Tiffin", "price": 140},
     {"id": 2, "name": "Paneer Butter Masala + 3 Rotis", "price": 180},
     {"id": 3, "name": "Masala Dosa Combo", "price": 120},
-    {"id": 4, "name": "Curd Rice Tiffin", "price": 90}
+    {"id": 4, "name": "Curd Rice Tiffin", "price": 90},
+    {"id": 5, "name": "Idli Sambar Tiffin", "price": 80}
 ]
 
 
