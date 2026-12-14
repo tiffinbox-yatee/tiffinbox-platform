@@ -1,7 +1,5 @@
 """TiffinBox Menu API v0.1.0 — now on FastAPI."""
 import os
-import sys
-
 from fastapi import FastAPI
 
 # Required config: the app refuses to start without it.
