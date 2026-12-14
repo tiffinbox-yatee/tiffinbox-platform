@@ -69,11 +69,17 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: production
+      cancel-in-progress: false
     steps:
       - name: Deploy (pretend)
-        run: echo "Deploying commit $GITHUB_SHA to production..."
+        run: |
+          echo "Deploying commit $GITHUB_SHA to production..."
+          sleep 90
+          echo "Deployed."
 
   alert:
     needs: [lint, test, build, deploy]
