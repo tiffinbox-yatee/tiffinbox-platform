@@ -6,6 +6,10 @@ on:
     paths:
       - "menu-api/**"
       - ".github/workflows/pipeline.yml"
+  pull_request:
+    paths:
+      - "menu-api/**"
+      - ".github/workflows/pipeline.yml"
   workflow_dispatch:
 
 jobs:
@@ -45,6 +49,9 @@ jobs:
       - name: Run the tests
         working-directory: menu-api
         run: pytest
+      - name: Explain how to debug
+        if: failure()
+        run: echo "Tests failed. On your Mac, run pytest inside menu-api to see the same error."
 
   build:
     needs: [lint, test]
@@ -62,7 +69,16 @@ jobs:
 
   deploy:
     needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Deploy (pretend)
         run: echo "Deploying commit $GITHUB_SHA to production..."
+
+  alert:
+    needs: [lint, test, build, deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tell the team
+        run: echo "The Menu API pipeline failed. Ananya, please check the Actions tab."
