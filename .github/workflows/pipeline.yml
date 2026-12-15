@@ -60,14 +60,20 @@ jobs:
     needs: [lint, test]
     runs-on: ubuntu-latest
     defaults: *in-menu-api
+    outputs:
+      image_tag: ${{ steps.tag.outputs.image_tag }}
     steps:
       - *checkout
 
+      - name: Work out the image tag
+        id: tag
+        run: echo "image_tag=$(date -u +%Y%m%d)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
       - name: Build the image
-        run: docker build -t tiffinbox/menu-api:ci .
+        run: docker build -t "tiffinbox/menu-api:${{ steps.tag.outputs.image_tag }}" .
 
       - name: Check the app starts inside the image
-        run: docker run --rm tiffinbox/menu-api:ci python -c "import main; print('Image OK for', main.KITCHEN_NAME)"
+        run: docker run --rm "tiffinbox/menu-api:${{ steps.tag.outputs.image_tag }}" python -c "import main; print('Image OK for', main.KITCHEN_NAME)"
 
   deploy:
     needs: build
@@ -78,7 +84,9 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Deploy (pretend)
-        run: echo "Deploying commit $GITHUB_SHA to production..."
+        env:
+          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+        run: echo "Deploying tiffinbox/menu-api:$IMAGE_TAG to production..."
 
   alert:
     needs: [lint, test, build, deploy]
