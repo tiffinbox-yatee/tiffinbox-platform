@@ -26,3 +26,12 @@ jobs:
           echo "Input kitchen:   ${{ inputs.kitchen }}"
           echo "env.APP:         ${{ env.APP }}"
           echo "Shell \$APP:      $APP"
+
+      - name: Make an image tag
+        run: |
+          TAG="$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+          echo "IMAGE_TAG=$TAG" >> "$GITHUB_ENV"
+          echo "Inside this step, IMAGE_TAG is: [$IMAGE_TAG]"
+
+      - name: Read it in the next step
+        run: echo "Next step sees IMAGE_TAG = $IMAGE_TAG"
