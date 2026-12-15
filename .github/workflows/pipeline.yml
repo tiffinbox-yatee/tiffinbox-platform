@@ -86,8 +86,23 @@ jobs:
       - name: Deploy (pretend)
         env:
           IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
-        run: echo "Deploying tiffinbox/menu-api:$IMAGE_TAG to production..."
+        run: |
+          echo "Deploying tiffinbox/menu-api:$IMAGE_TAG to production..."
+          echo "::notice title=Deployed::tiffinbox/menu-api:$IMAGE_TAG is live"
 
+      - name: Write the job summary
+        env:
+          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+        run: |
+          {
+            echo "## 🚀 Menu API deployed"
+            echo ""
+            echo "| What | Value |"
+            echo "|---|---|"
+            echo "| Image | tiffinbox/menu-api:$IMAGE_TAG |"
+            echo "| Commit | $GITHUB_SHA |"
+            echo "| Started by | $GITHUB_ACTOR |"
+          } >> "$GITHUB_STEP_SUMMARY"
   alert:
     needs: [lint, test, build, deploy]
     if: failure()
