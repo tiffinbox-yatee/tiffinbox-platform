@@ -24,7 +24,7 @@ on:
         default: all
 
 concurrency:
-  group: pipeline-${{github.ref}}
+  group: reports-${{github.ref}}
   cancel-in-progress: ${{github.event_name=='pull_request'}}
 
 jobs:
@@ -46,7 +46,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install ruff
-        run: pip install ruff==0.17.0
+        run: pip install ruff==0.17.7
 
       - name: Lint
         run: ruff check .
@@ -75,14 +75,14 @@ jobs:
 
       - name: Explain how to debug
         if: failure()
-        run: echo "Tests failed. On your Mac, run pytest inside menu-api to see the same error."
+        run: echo "Tests failed. On your Mac, run pytest inside reports to see the same error."
 
   publish:
     name: Publish the report
     needs: [lint, tests]
     runs-on: ubuntu-latest
     defaults: *in-reports
-    if: (github.event_name=='schedule' || github.event_name== 'workflow_dispatch') && github.ref=='/refs/heads/main'
+    if: (github.event_name=='schedule' || github.event_name== 'workflow_dispatch') && github.ref=='refs/heads/main'
     concurrency:
       group: reports-publish
       cancel-in-progress: false
@@ -94,7 +94,9 @@ jobs:
       - name: Publish
         env:
           KITCHEN: ${{inputs.kitchen || 'all'}}
-        run: python report.py
+        run: |
+          python report.py
+          echo "Publishing the report for $KITCHEN (pretend)"
 
   alert:
     name: Alert the report team
