@@ -12,14 +12,23 @@ on:
       - ".github/workflows/pipeline.yml"
   workflow_dispatch:
 
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   lint:
     runs-on: ubuntu-latest
+    defaults: &in-menu-api
+      run:
+        working-directory: menu-api
     steps:
-      - name: Check out the code
+      - &checkout
+        name: Check out the code
         uses: actions/checkout@v7
 
-      - name: Install Python
+      - &install-python
+        name: Install Python
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -28,27 +37,21 @@ jobs:
         run: pip install ruff
 
       - name: Lint
-        working-directory: menu-api
         run: ruff check .
 
   test:
     runs-on: ubuntu-latest
+    defaults: *in-menu-api
     steps:
-      - name: Check out the code
-        uses: actions/checkout@v7
-
-      - name: Install Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
+      - *checkout
+      - *install-python
 
       - name: Install packages
-        working-directory: menu-api
         run: pip install -r requirements.txt pytest
 
       - name: Run the tests
-        working-directory: menu-api
         run: pytest
+
       - name: Explain how to debug
         if: failure()
         run: echo "Tests failed. On your Mac, run pytest inside menu-api to see the same error."
@@ -56,12 +59,11 @@ jobs:
   build:
     needs: [lint, test]
     runs-on: ubuntu-latest
+    defaults: *in-menu-api
     steps:
-      - name: Check out the code
-        uses: actions/checkout@v7
+      - *checkout
 
       - name: Build the image
-        working-directory: menu-api
         run: docker build -t tiffinbox/menu-api:ci .
 
       - name: Check the app starts inside the image
@@ -76,10 +78,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Deploy (pretend)
-        run: |
-          echo "Deploying commit $GITHUB_SHA to production..."
-          sleep 90
-          echo "Deployed."
+        run: echo "Deploying commit $GITHUB_SHA to production..."
 
   alert:
     needs: [lint, test, build, deploy]
