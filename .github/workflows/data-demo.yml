@@ -35,3 +35,10 @@ jobs:
 
       - name: Read it in the next step
         run: echo "Next step sees IMAGE_TAG = $IMAGE_TAG"
+
+      - name: Workout a price
+        id: price
+        run: echo "Total=$((140+180))">>"$GITHUB_OUTPUT"
+
+      - name: Use the step output
+        run: echo "Total for two tiffins = Rs ${{ steps.price.outputs.total }}"
