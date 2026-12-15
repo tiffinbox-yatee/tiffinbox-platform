@@ -1,0 +1,28 @@
+name: Data demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      kitchen:
+        description: Which kitchen?
+        type: choice
+        options: [BLR-01, BLR-02, HYD-01]
+        default: BLR-01
+
+env:
+  APP: menu-api
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Look at some contexts
+        run: |
+          echo "Who started it:  ${{ github.actor }}"
+          echo "Event:           ${{ github.event_name }}"
+          echo "Branch:          ${{ github.ref_name }}"
+          echo "Commit:          ${{ github.sha }}"
+          echo "Runner OS:       ${{ runner.os }}"
+          echo "Input kitchen:   ${{ inputs.kitchen }}"
+          echo "env.APP:         ${{ env.APP }}"
+          echo "Shell \$APP:      $APP"
