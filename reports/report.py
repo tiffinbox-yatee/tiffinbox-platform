@@ -7,6 +7,7 @@ v2 (data team): optional settings, all read from environment variables
 """
 import datetime
 import os
+import sys
 
 import pandas as pd
 
