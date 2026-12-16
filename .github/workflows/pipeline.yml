@@ -27,8 +27,7 @@ jobs:
         name: Check out the code
         uses: actions/checkout@v7
 
-      - &install-python
-        name: Install Python
+      - name: Install Python
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -40,11 +39,22 @@ jobs:
         run: ruff check .
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{matrix.os}}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13"]
+        exclude:
+          - os: windows-latest
+            python: "3.11"
     defaults: *in-menu-api
     steps:
       - *checkout
-      - *install-python
+      - name: Install python ${{matrix.python}}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{matrix.python}}
 
       - name: Install packages
         run: pip install -r requirements.txt pytest
