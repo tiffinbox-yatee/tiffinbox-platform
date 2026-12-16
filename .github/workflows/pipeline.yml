@@ -7,9 +7,7 @@ on:
       - "menu-api/**"
       - ".github/workflows/pipeline.yml"
   pull_request:
-    paths:
-      - "menu-api/**"
-      - ".github/workflows/pipeline.yml"
+
   workflow_dispatch:
 
 concurrency:
@@ -51,6 +49,7 @@ jobs:
     defaults: *in-menu-api
     steps:
       - *checkout
+
       - name: Install python ${{matrix.python}}
         uses: actions/setup-python@v7
         with:
@@ -120,3 +119,17 @@ jobs:
     steps:
       - name: Tell the team
         run: echo "The Menu API pipeline failed. Ananya, please check the Actions tab."
+
+  checks-passed:
+    needs: [lint, test, build]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check every earlier job succeeded
+        env:
+          LINT: ${{ needs.lint.result }}
+          TEST: ${{ needs.test.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          echo "lint=$LINT  test=$TEST  build=$BUILD"
+          test "$LINT" = success && test "$TEST" = success && test "$BUILD" = success
