@@ -1,0 +1,63 @@
+name: Order worker CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "order-worker/**"
+      - ".github/workflows/worker-ci.yml"
+  pull_request:
+    paths:
+      - "order-worker/**"
+      - ".github/workflows/worker-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tiffin
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: orders
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tiffin -d orders"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://tiffin:ci-only-password@localhost:5432/orders
+      REDIS_URL: redis://localhost:6379/0
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Install Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install test packages
+        working-directory: order-worker
+        run: pip install -r requirements-test.txt
+
+      - name: Run the integration test
+        working-directory: order-worker
+        run: python integration_test.py
