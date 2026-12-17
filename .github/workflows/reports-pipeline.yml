@@ -59,6 +59,13 @@ jobs:
       - *checkout
       - *install-python
 
+      - name: Restore the pip cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pip
+          key: pip-${{runner.os}}-${{hashFiles('/reports/requirements.txt')}}
+          restore-keys: |
+            pip-${{runner.os}}-
       - &install-requirements
         name: Install requirements
         run: pip install -r requirements.txt
