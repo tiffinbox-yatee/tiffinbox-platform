@@ -55,7 +55,7 @@ jobs:
         with:
           python-version: ${{matrix.python}}
           cache: pip
-          cache-dependency-path: "menu-api/requirement.txt"
+          cache-dependency-path: "menu-api/requirements.txt"
 
       - name: Install packages
         run: pip install -r requirements.txt pytest
