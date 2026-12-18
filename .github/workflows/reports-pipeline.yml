@@ -102,8 +102,28 @@ jobs:
         env:
           KITCHEN: ${{inputs.kitchen || 'all'}}
         run: |
-          python report.py
+          python report.py > daily-report.txt
+          cat daily-report.txt
           echo "Publishing the report for $KITCHEN (pretend)"
+      - name: Upload the report
+        uses: actions/upload-artifact@v7
+        with:
+          name: daily-report
+          path: reports/daily-report.txt
+          retention-days: 7
+
+  announce:
+    name: Announce the report
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the report
+        uses: actions/download-artifact@v7
+        with:
+          name: daily-report
+
+      - name: Show the first lines
+        run: head -3 daily-reports.txt
 
   alert:
     name: Alert the report team
