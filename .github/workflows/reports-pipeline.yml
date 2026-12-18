@@ -123,7 +123,7 @@ jobs:
           name: daily-report
 
       - name: Show the first lines
-        run: head -3 daily-reports.txt
+        run: head -3 daily-report.txt
 
   alert:
     name: Alert the report team
