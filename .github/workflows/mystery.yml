@@ -1,0 +1,47 @@
+name: Mystery failures
+
+on:
+  workflow_dispatch:
+
+jobs:
+  typo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the Python version
+        run: pyton --version
+
+  missing-file:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+      - name: Read the kitchen config
+        run: cat menu-api/config.json
+
+  too-slow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: A very slow report
+        run: |
+          echo "Starting a report that takes 90 seconds..."
+          sleep 90
+          echo "Done."
+
+  flaky:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        kitchen: [BLR-01, BLR-02, HYD-01]
+    steps:
+      - name: Call the (unreliable) payment service
+        env:
+          KITCHEN: ${{ matrix.kitchen }}
+        run: |
+          echo "Contacting the payment service for $KITCHEN..."
+          if [ $((RANDOM % 2)) -eq 0 ]; then
+            echo "::error::Payment service did not answer for $KITCHEN"
+            exit 1
+          fi
+          echo "Payment service OK for $KITCHEN"
