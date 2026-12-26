@@ -1,0 +1,30 @@
+name: Token demo
+
+on: workflow_dispatch
+
+jobs:
+  locked:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Try to open an issue with a read-only token
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create --repo "${{ github.repository }}" \
+            --title "Token demo: locked job" \
+            --body "Opened by the locked job"
+
+  allowed:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue with issues write
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create --repo "${{ github.repository }}" \
+            --title "Token demo: allowed job" \
+            --body "Opened by the allowed job"
