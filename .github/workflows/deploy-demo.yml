@@ -1,0 +1,34 @@
+name: Deploy demo
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://staging.tiffinbox.example
+    steps:
+      - name: Deploy to staging
+        run: |
+          echo "Deploying to staging..."
+          echo "API is ${{ vars.API_URL }}"
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://tiffinbox.example
+    steps:
+      - name: Deploy to production
+        run: |
+          echo "Deploying to production..."
+          echo "API is ${{ vars.API_URL }}"
