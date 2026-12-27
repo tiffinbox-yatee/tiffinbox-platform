@@ -1,0 +1,29 @@
+name: AWS hello
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  with-environment:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - &aws-login
+        name: Swap the ID card for a day pass
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+
+      - &who-am-i
+        name: Ask AWS who I am
+        run: aws sts get-caller-identity --query Arn --output text
+
+  no-environment:
+    runs-on: ubuntu-latest
+    steps:
+      - *aws-login
+      - *who-am-i
