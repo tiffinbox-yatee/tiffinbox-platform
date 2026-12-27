@@ -10,16 +10,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  no-env:
+    runs-on: ubuntu-latest
+    env:
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+    steps:
+      - name: A job with no environment
+        run: |
+          echo "API is ${{ vars.API_URL }}"
+          echo "DB password length is ${#DB_PASSWORD}"
+
   staging:
     runs-on: ubuntu-latest
     environment:
       name: staging
       url: https://staging.tiffinbox.example
+    env:
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
     steps:
       - name: Deploy to staging
         run: |
           echo "Deploying to staging..."
           echo "API is ${{ vars.API_URL }}"
+          echo "DB password length is ${#DB_PASSWORD}"
 
   production:
     needs: staging
@@ -27,8 +40,11 @@ jobs:
     environment:
       name: production
       url: https://tiffinbox.example
+    env:
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
     steps:
       - name: Deploy to production
         run: |
           echo "Deploying to production..."
           echo "API is ${{ vars.API_URL }}"
+          echo "DB password length is ${#DB_PASSWORD}"
