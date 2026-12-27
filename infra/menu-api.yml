@@ -1,0 +1,47 @@
+# Deployed by the pipeline on every release.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: TiffinBox menu API on Lambda
+
+Parameters:
+  ImageUri:
+    Type: String
+    Description: The exact image to run
+
+Resources:
+  MenuApi:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: tiffinbox-menu-api
+      PackageType: Image
+      Code:
+        ImageUri: !Ref ImageUri
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/tiffinbox-menu-api-runtime
+      MemorySize: 512
+      Timeout: 15
+
+  MenuApiUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt MenuApi.Arn
+      AuthType: NONE
+
+  # A public URL needs both of these permissions
+  AllowPublicUrl:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt MenuApi.Arn
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  AllowPublicInvokeViaUrl:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt MenuApi.Arn
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  Url:
+    Value: !GetAtt MenuApiUrl.FunctionUrl

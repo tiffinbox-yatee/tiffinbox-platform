@@ -1,0 +1,61 @@
+name: Deploy to AWS
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ steps.release.outputs.url }}
+    env:
+      AWS_REGION: ap-south-1
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Swap the ID card for a day pass
+        id: aws
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Build and push the image
+        id: image
+        env:
+          REGISTRY: ${{ steps.aws.outputs.aws-account-id }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com
+        run: |
+          IMAGE="$REGISTRY/tiffinbox-menu-api:$GITHUB_SHA"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY"
+          docker build --platform linux/amd64 --provenance=false -t "$IMAGE" menu-api
+          docker push "$IMAGE"
+          echo "uri=$IMAGE" >> "$GITHUB_OUTPUT"
+
+      - name: Release it with CloudFormation
+        id: release
+        env:
+          IMAGE_URI: ${{ steps.image.outputs.uri }}
+        run: |
+          aws cloudformation deploy \
+            --stack-name tiffinbox-menu-api \
+            --template-file infra/menu-api.yml \
+            --parameter-overrides "ImageUri=$IMAGE_URI" \
+            --no-fail-on-empty-changeset
+          URL=$(aws cloudformation describe-stacks --stack-name tiffinbox-menu-api \
+            --query "Stacks[0].Outputs[?OutputKey=='Url'].OutputValue" --output text)
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Check the live menu
+        env:
+          URL: ${{ steps.release.outputs.url }}
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors "${URL}menu"
