@@ -1,0 +1,59 @@
+name: Label the backlog
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only show what would change
+        type: boolean
+        default: true
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label old issues
+        uses: actions/github-script@v9
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        with:
+          script: |
+            const dryRun = process.env.DRY_RUN !== 'false';
+
+            const rules = {
+              payment: ['payment', 'paid', 'refund'],
+              delivery: ['delivery', 'delivered', 'cold'],
+              menu: ['menu', 'dish', 'recipe']
+            };
+
+            const everything = await github.paginate(github.rest.issues.listForRepo, {
+              ...context.repo,
+              state: 'open',
+              per_page: 100
+            });
+
+            const todo = everything.filter(item => !item.pull_request && item.labels.length === 0);
+            core.info(`Found ${todo.length} unlabelled issues`);
+
+            const rows = [];
+            for (const issue of todo) {
+              const text = `${issue.title} ${issue.body ?? ''}`.toLowerCase();
+              const labels = Object.keys(rules).filter(label => rules[label].some(word => text.includes(word)));
+              if (labels.length === 0) {
+                labels.push('needs-triage');
+              }
+
+              if (!dryRun) {
+                await github.rest.issues.addLabels({ ...context.repo, issue_number: issue.number, labels: labels });
+              }
+              core.info(`#${issue.number} -> ${labels.join(', ')}`);
+              rows.push([`#${issue.number}`, labels.join(', ')]);
+            }
+
+            await core.summary
+              .addHeading(dryRun ? 'Dry run: nothing changed' : 'Labels added')
+              .addTable([[{ data: 'Issue', header: true }, { data: 'Labels', header: true }], ...rows])
+              .write();
