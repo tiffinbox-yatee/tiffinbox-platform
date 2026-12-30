@@ -25,3 +25,41 @@ jobs:
             });
 
             core.notice(`Replied to issue #${context.issue.number}`);
+
+      - name: Pick the labels
+        id: label
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const text = `${issue.title} ${issue.body ?? ''}`.toLowerCase();
+
+            const rules = {
+              payment: ['payment', 'paid', 'refund'],
+              delivery: ['delivery', 'delivered', 'cold'],
+              menu: ['menu', 'dish', 'recipe']
+            };
+
+            const labels = [];
+            for (const [label, words] of Object.entries(rules)) {
+              if (words.some(word => text.includes(word))) {
+                labels.push(label);
+              }
+            }
+            if (labels.length === 0) {
+              labels.push('needs-triage');
+            }
+
+            await github.rest.issues.addLabels({
+              ...context.repo,
+              issue_number: issue.number,
+              labels: labels
+            });
+
+            return labels;
+
+      - name: Show the script's result
+        env:
+          LABELS: ${{ steps.label.outputs.result }}
+        run: |
+          echo "Labels added: $LABELS"
